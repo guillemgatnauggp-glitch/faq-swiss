@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#F7F6F5" />
+  <title>FAQ SWISS App – Experiencia digital de 90 días</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #F7F6F5;
+      --bg-card: #FFFFFF;
+      --accent-blush: #E4C7C9;
+      --accent-blush-soft: #EBD4D5;
+      --accent-lilac: #C8BDD3;
+      --accent-lilac-soft: #DCD4E4;
+      --text-primary: #2C2B2B;
+      --text-secondary: #6E6A6A;
+      --text-muted: #9A9595;
+      --btn-dark: #262626;
+      --border-soft: #ECEAE8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #EAE7E4;
+      color: var(--text-primary);
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    /* Desktop framing vs Mobile full-screen */
+    .app-viewport-wrapper {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 500px) {
+      body {
+        background: radial-gradient(circle at 50% 20%, #F1EFEA 0%, #DFDCD7 100%);
+      }
+      .app-shell {
+        width: 393px;
+        height: 852px;
+        max-height: 94dvh;
+        border-radius: 46px;
+        box-shadow: 0 28px 70px rgba(38, 38, 38, 0.16), 0 0 0 10px #1F1F1F, 0 0 0 12px #3A3A3A;
+      }
+    }
+
+    /* Hide scrollbars cleanly while keeping smooth scrolling */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .scroll-area::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Screen transition animations */
+    .screen-view {
+      display: none;
+      animation: fadeSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .screen-view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Custom Toggle Switch */
+    .toggle-track {
+      width: 44px;
+      height: 26px;
+      border-radius: 999px;
+      background-color: #DCD9D6;
+      position: relative;
+      transition: background-color 0.25s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .toggle-track.active {
+      background-color: var(--accent-lilac);
+    }
+    .toggle-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .toggle-track.active .toggle-thumb {
+      transform: translateX(18px);
+    }
+
+    /* Modal Backdrop & Sheet */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(38, 38, 38, 0.42);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      animation: fadeInOverlay 0.2s ease forwards;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    .modal-sheet {
+      width: 100%;
+      background: #FFFFFF;
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      padding: 24px 22px calc(24px + env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 30px rgba(0,0,0,0.12);
+      animation: slideUpSheet 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      max-height: 88%;
+      overflow-y: auto;
+    }
+
+    @keyframes fadeInOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideUpSheet {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    /* Toast notification */
+    .toast-banner {
+      position: absolute;
+      top: calc(12px + env(safe-area-inset-top));
+      left: 16px;
+      right: 16px;
+      background: #262626;
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-size: 13px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+      transform: translateY(-130%);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toast-banner.show {
+      transform: translateY(0);
+    }
+
+    /* Soft shadows matching Swiss minimalism */
+    .card-swiss {
+      background: #FFFFFF;
+      border-radius: 20px;
+      border: 1px solid rgba(0, 0, 0, 0.03);
+      box-shadow: 0 2px 12px rgba(44, 43, 43, 0.03);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-viewport-wrapper">
+    <main class="app-shell" id="app-shell">
+      
+      <!-- Toast Banner for live feedback -->
+      <div id="toast-banner" class="toast-banner" role="status" aria-live="polite">
+        <span class="w-2 h-2 rounded-full bg-[#C8BDD3] shrink-0"></span>
+        <span id="toast-text" class="font-normal tracking-tight">Actualizado</span>
+      </div>
+
+      <!-- Top iOS Status Bar & Brand Header -->
+      <header class="px-6 pt-[max(14px,env(safe-area-inset-top))] pb-2 flex items-center justify-between bg-[#F7F6F5] shrink-0 z-20">
+        <span id="live-clock" class="text-[14px] font-semibold tracking-tight text-[#2C2B2B]">9:41</span>
+        
+        <div class="flex items-center gap-3">
+          <button onclick="navigateTo('acompanamiento')" aria-label="Ver acompañamiento y recordatorios" class="relative p-1.5 rounded-full hover:bg-black/5 active:scale-95 transition flex items-center gap-1.5">
+            <span class="text-[10px] font-medium tracking-[0.14em] text-[#6E6A6A] uppercase">Acompañamiento</span>
+            <span class="relative flex items-center justify-center w-6 h-6 rounded-full bg-[#EFECE9]">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2C2B2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span class="absolute top-1 right-1.5 w-1.5 h-1.5 rounded-full bg-[#D99B9E]"></span>
+            </span>
+          </button>
+          <span class="text-[11px] font-medium tracking-[0.22em] text-[#8E8989] uppercase">FAQ SWISS</span>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Content Area (Supports Horizontal Swipe) -->
+      <div class="scroll-area px-5 pb-6" id="swipe-container">
+
+        <!-- ========================================================= -->
+        <!-- PANTALLA 1: INICIO                                        -->
+        <!-- ========================================================= -->
+        <section id="screen-inicio" class="screen-view active pt-2 space-y-4">
+          <!-- Saludo -->
+          <div class="pt-1 pb-1">
+            <h1 class="text-[28px] font-light tracking-[-0.02em] text-[#2C2B2B] leading-tight">¡Hola, María!</h1>
+            <p class="text-[14px] text-[#7D7878] font-normal mt-0.5">Tu experiencia FAQ comienza aquí</p>
+          </div>
+
+          <!-- Tarjeta: Mi experiencia de 90 días -->
+          <div class="card-swiss p-5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-[15px] font-medium text-[#2C2B2B]">Mi experiencia de 90 días</h2>
+              <button onclick="navigateTo('progreso')" class="text-[12px] text-[#8C8686] hover:text-[#2C2B2B] transition">Ver detalle</button>
+            </div>
+            <p class="text-[13px] text-[#7D7878] mt-1">Día 34 de 90 · 56 días por delante</p>
+
+            <!-- Barra de progreso lineal con nodos -->
+            <div class="mt-5 mb-1">
+              <div class="relative flex items-center justify-between">
+                <!-- Línea base gris -->
+                <div class="absolute left-2 right-2 h-[3px] bg-[#EAE7E4] rounded-full z-0"></div>
+                <!-- Línea completada lila (~38%) -->
+                <div class="absolute left-2 h-[3px] bg-[#C8BDD3] rounded-full z-0" style="width: 39%;"></div>
+
+                <!-- Nodo Inicio -->
+                <div class="relative z-10 flex flex-col items-center">
+                  <div class="w-4 h-4 rounded-full bg-[#C8BDD3] border-2 border-white shadow-sm"></div>
+                </div>
+                <!-- Nodo Día 30 -->
+                <div class="relative z-10 flex flex-col items-center">
+                  <div class="w-4 h-4 rounded-full bg-[#C8BDD3] border-2 border-white shadow-sm"></div>
+                </div>
+                <!-- Nodo Día 60 -->
+                <div class="relative z-10 flex flex-col items-center">
+                  <div class="w-4 h-4 rounded-full bg-[#EAE7E4] border-2 border-white"></div>
+                </div>
+                <!-- Nodo Día 90 -->
+                <div class="relative z-10 flex flex-col items-center">
+                  <div class="w-4 h-4 rounded-full bg-[#EAE7E4] border-2 border-white"></div>
+                </div>
+              </div>
+
+              <!-- Etiquetas de nodos -->
+              <div class="flex items-center justify-between text-[11px] text-[#8E8989] mt-2">
+                <span>Inicio</span>
+                <span class="font-medium text-[#2C2B2B]">Día 30</span>
+                <span>Día 60</span>
+                <span>Día 90</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sección: Tu rutina de hoy -->
+          <div class="pt-1">
+            <h3 class="text-[14px] font-medium text-[#2C2B2B] mb-2.5 px-0.5">Tu rutina de hoy</h3>
+            <div class="rounded-[22px] p-5 bg-[#E6C9CB] shadow-sm transition-transform active:scale-[0.99]">
+              <h4 class="text-[17px] font-medium text-[#2C2B2B]">Rutina facial de noche</h4>
+              <p class="text-[13px] text-[#4E4747] mt-1">3 pasos · 6 minutos · 21:30</p>
+              <button onclick="navigateTo('rutina')" class="mt-4 w-full py-3.5 rounded-[14px] bg-[#262626] text-white text-[14px] font-medium tracking-wide hover:bg-[#1A1A1A] active:scale-[0.98] transition shadow-sm">
+                Comenzar
+              </button>
+            </div>
+          </div>
+
+          <!-- Tarjeta: CONSEJO DEL DÍA -->
+          <div class="card-swiss p-5">
+            <span class="block text-[10px] font-semibold tracking-[0.12em] text-[#9A9595] uppercase mb-2">CONSEJO DEL DÍA</span>
+            <p class="text-[13.5px] leading-[1.55] text-[#3B3939]">
+              Aplica el sérum sobre la piel limpia y seca antes de usar el dispositivo, y respeta siempre el tiempo recomendado.
+            </p>
+          </div>
+
+          <!-- Tarjeta inferior: Próxima sesión -->
+          <button onclick="navigateTo('acompanamiento')" class="w-full text-left card-swiss p-4 flex items-center justify-between hover:bg-[#FCFBFA] active:scale-[0.99] transition">
+            <div class="flex items-center gap-3.5">
+              <div class="w-11 h-11 rounded-full bg-[#C8BDD3]/55 flex items-center justify-center shrink-0">
+                <span class="text-[12px] font-medium text-[#2C2B2B]">21:30</span>
+              </div>
+              <div>
+                <p class="text-[14px] font-medium text-[#2C2B2B]">Próxima sesión</p>
+                <p class="text-[12.5px] text-[#7D7878] mt-0.5">Hoy, rutina de noche</p>
+              </div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A9595" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PANTALLA 2: MI RUTINA                                     -->
+        <!-- ========================================================= -->
+        <section id="screen-rutina" class="screen-view pt-2 space-y-4">
+          <div class="pt-1">
+            <h1 class="text-[24px] font-light tracking-[-0.02em] text-[#2C2B2B]">Mi rutina personalizada</h1>
+          </div>
+
+          <!-- Tarjeta Dispositivo Seleccionado -->
+          <div class="card-swiss p-5">
+            <div class="flex items-center gap-4">
+              <!-- Ilustración SVG estilizada dispositivo FAQ SWISS -->
+              <div class="w-16 h-20 rounded-2xl bg-[#F7F6F5] border border-[#ECEAE8] flex items-center justify-center shrink-0">
+                <svg width="38" height="58" viewBox="0 0 44 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Cuerpo ergonómico FAQ 101/102 -->
+                  <rect x="6" y="4" width="32" height="60" rx="16" fill="#E6C9CB" stroke="#2C2B2B" stroke-width="1.4"/>
+                  <!-- Cabezal metálico superior -->
+                  <ellipse cx="22" cy="18" rx="10" ry="8" fill="#FFFFFF" stroke="#2C2B2B" stroke-width="1.2"/>
+                  <circle cx="19" cy="17" r="1.4" fill="#C8BDD3"/>
+                  <circle cx="25" cy="17" r="1.4" fill="#C8BDD3"/>
+                  <circle cx="22" cy="21" r="1.4" fill="#E4C7C9"/>
+                  <!-- Botones de control -->
+                  <circle cx="22" cy="36" r="3" fill="#FFFFFF" stroke="#2C2B2B" stroke-width="1.1"/>
+                  <circle cx="17" cy="44" r="1.6" fill="#2C2B2B"/>
+                  <circle cx="27" cy="44" r="1.6" fill="#2C2B2B"/>
+                  <!-- Detalle inferior -->
+                  <path d="M18 54H26" stroke="#2C2B2B" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="space-y-1">
+                <span class="block text-[9.5px] font-semibold tracking-[0.12em] text-[#9A9595] uppercase">DISPOSITIVO SELECCIONADO</span>
+                <h2 class="text-[16px] font-medium text-[#2C2B2B]">FAQ SWISS</h2>
+                <p class="text-[12.5px] text-[#6E6A6A]">Frecuencia recomendada</p>
+                <p class="text-[13px] font-medium text-[#2C2B2B]">3 veces por semana</p>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3.5 border-t border-[#F0EEEC] flex items-center justify-between">
+              <div>
+                <p class="text-[12px] text-[#7D7878]">Duración por sesión</p>
+                <p class="text-[13.5px] font-medium text-[#2C2B2B]">6 minutos</p>
+              </div>
+              <span class="text-[11px] text-[#9A9595]">Según las instrucciones del dispositivo.</span>
+            </div>
+          </div>
+
+          <!-- Paso a paso -->
+          <div class="pt-1 space-y-2.5">
+            <div class="flex items-center justify-between px-0.5">
+              <h3 class="text-[14px] font-medium text-[#2C2B2B]">Paso a paso</h3>
+              <span class="text-[11px] text-[#8E8989]">Toca para marcar</span>
+            </div>
+
+            <!-- Paso 1 -->
+            <div onclick="toggleStep(1)" id="step-card-1" class="card-swiss p-4 flex items-center gap-3.5 cursor-pointer active:scale-[0.99] transition">
+              <div id="step-badge-1" class="w-8 h-8 rounded-full bg-[#E6C9CB] text-[#2C2B2B] text-[13px] font-medium flex items-center justify-center shrink-0 transition-colors">
+                1
+              </div>
+              <div class="flex-1">
+                <h4 class="text-[14px] font-medium text-[#2C2B2B]">Limpia tu rostro</h4>
+                <p class="text-[12.5px] text-[#7D7878] mt-0.5">Retira el maquillaje y seca bien la piel.</p>
+              </div>
+              <div id="step-check-1" class="w-5 h-5 rounded-full border border-[#DCD9D6] flex items-center justify-center text-white text-[11px]"></div>
+            </div>
+
+            <!-- Paso 2 -->
+            <div onclick="toggleStep(2)" id="step-card-2" class="card-swiss p-4 flex items-center gap-3.5 cursor-pointer active:scale-[0.99] transition">
+              <div id="step-badge-2" class="w-8 h-8 rounded-full bg-[#C8BDD3]/75 text-[#2C2B2B] text-[13px] font-medium flex items-center justify-center shrink-0 transition-colors">
+                2
+              </div>
+              <div class="flex-1">
+                <h4 class="text-[14px] font-medium text-[#2C2B2B]">Aplica tu sérum</h4>
+                <p class="text-[12.5px] text-[#7D7878] mt-0.5">Una capa fina en rostro y cuello.</p>
+              </div>
+              <div id="step-check-2" class="w-5 h-5 rounded-full border border-[#DCD9D6] flex items-center justify-center text-white text-[11px]"></div>
+            </div>
+
+            <!-- Paso 3 -->
+            <div onclick="toggleStep(3)" id="step-card-3" class="card-swiss p-4 flex items-center gap-3.5 cursor-pointer active:scale-[0.99] transition">
+              <div id="step-badge-3" class="w-8 h-8 rounded-full bg-[#E6C9CB] text-[#2C2B2B] text-[13px] font-medium flex items-center justify-center shrink-0 transition-colors">
+                3
+              </div>
+              <div class="flex-1">
+                <h4 class="text-[14px] font-medium text-[#2C2B2B]">Usa el dispositivo</h4>
+                <p class="text-[12.5px] text-[#7D7878] mt-0.5">Desliza con suavidad durante 6 minutos.</p>
+              </div>
+              <div id="step-check-3" class="w-5 h-5 rounded-full border border-[#DCD9D6] flex items-center justify-center text-white text-[11px]"></div>
+            </div>
+          </div>
+
+          <!-- Sesión de ayer completada -->
+          <div class="flex items-center gap-2.5 px-1 pt-1">
+            <span class="w-5 h-5 rounded-full bg-[#C8BDD3] flex items-center justify-center text-white">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </span>
+            <span class="text-[13px] text-[#6E6A6A]">Sesión de ayer completada</span>
+          </div>
+
+          <!-- Botón principal: Comenzar tratamiento -->
+          <div class="pt-1 space-y-2.5">
+            <button onclick="openTimerModal()" class="w-full py-3.5 rounded-[14px] bg-[#262626] text-white text-[14px] font-medium tracking-wide hover:bg-[#1A1A1A] active:scale-[0.98] transition shadow-sm">
+              Comenzar tratamiento
+            </button>
+            <button onclick="openInstructionsModal()" class="w-full py-2 text-center text-[13px] text-[#7D7878] hover:text-[#2C2B2B] underline underline-offset-4 transition">
+              Consultar instrucciones
+            </button>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PANTALLA 3: MI PROGRESO                                   -->
+        <!-- ========================================================= -->
+        <section id="screen-progreso" class="screen-view pt-2 space-y-4">
+          <div class="pt-1">
+            <h1 class="text-[24px] font-light tracking-[-0.02em] text-[#2C2B2B]">Mi progreso</h1>
+            <p class="text-[13.5px] text-[#7D7878] mt-0.5">Diciembre · tu actividad de uso</p>
+          </div>
+
+          <!-- Calendario mensual -->
+          <div class="card-swiss p-4">
+            <div class="grid grid-cols-7 text-center text-[11px] font-medium text-[#9A9595] mb-2.5">
+              <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+            </div>
+            <div id="calendar-grid" class="grid grid-cols-7 gap-y-1.5 text-center text-[12.5px]">
+              <!-- Generado dinámicamente por JS -->
+            </div>
+            <div id="calendar-detail" class="mt-3 pt-2.5 border-t border-[#F0EEEC] flex items-center justify-between text-[12px] text-[#6E6A6A]">
+              <span>Hoy · 11 de diciembre</span>
+              <span class="text-[#2C2B2B] font-medium">Sesión pendiente (21:30)</span>
+            </div>
+          </div>
+
+          <!-- Constancia de uso -->
+          <div class="card-swiss p-5">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-[14px] font-medium text-[#2C2B2B]">Constancia de uso</h2>
+              <span id="consistency-percent" class="text-[14px] font-semibold text-[#2C2B2B]">80 %</span>
+            </div>
+            <p id="consistency-text" class="text-[12.5px] text-[#7D7878] mb-3">12 de 15 rutinas</p>
+            <div class="w-full h-2 bg-[#ECEAE8] rounded-full overflow-hidden">
+              <div id="consistency-bar" class="h-full bg-[#C8BDD3] rounded-full transition-all duration-500" style="width: 80%;"></div>
+            </div>
+          </div>
+
+          <!-- Hitos -->
+          <div class="pt-0.5">
+            <h3 class="text-[14px] font-medium text-[#2C2B2B] mb-2.5 px-0.5">Hitos</h3>
+            <div class="grid grid-cols-3 gap-2.5">
+              <!-- Día 30 -->
+              <div class="card-swiss p-3.5 flex flex-col items-center text-center">
+                <div class="w-7 h-7 rounded-full bg-[#C8BDD3] flex items-center justify-center text-white mb-2">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </div>
+                <span class="text-[13px] font-medium text-[#2C2B2B]">Día 30</span>
+                <span class="text-[11px] text-[#7D7878] mt-0.5">Cumplido</span>
+              </div>
+
+              <!-- Día 60 -->
+              <div class="card-swiss p-3.5 flex flex-col items-center text-center border border-[#E4C7C9]">
+                <div class="w-7 h-7 rounded-full bg-[#E6C9CB]/60 flex items-center justify-center text-[#2C2B2B] mb-2">
+                  <span class="w-2 h-2 rounded-full bg-[#2C2B2B]"></span>
+                </div>
+                <span class="text-[13px] font-medium text-[#2C2B2B]">Día 60</span>
+                <span class="text-[11px] text-[#7D7878] mt-0.5">En curso</span>
+              </div>
+
+              <!-- Día 90 -->
+              <div class="card-swiss p-3.5 flex flex-col items-center text-center opacity-75">
+                <div class="w-7 h-7 rounded-full bg-[#F1EFEA] flex items-center justify-center text-[#9A9595] mb-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#BDB8B8]"></span>
+                </div>
+                <span class="text-[13px] font-medium text-[#2C2B2B]">Día 90</span>
+                <span class="text-[11px] text-[#7D7878] mt-0.5">Por llegar</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tarjeta oscura inferior: TU PRÓXIMO OBJETIVO -->
+          <div class="rounded-[20px] p-5 bg-[#262626] text-white shadow-sm">
+            <span class="block text-[9.5px] font-semibold tracking-[0.14em] text-[#A8A3A3] uppercase mb-1.5">TU PRÓXIMO OBJETIVO</span>
+            <h4 class="text-[15px] font-medium text-white">Llegar al día 60 con tu rutina al día</h4>
+            <p class="text-[12.5px] text-[#C8C4C4] mt-1">Te quedan 26 días. Constancia, a tu ritmo.</p>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PANTALLA 4: ACOMPAÑAMIENTO                                -->
+        <!-- ========================================================= -->
+        <section id="screen-acompanamiento" class="screen-view pt-2 space-y-4">
+          <div class="pt-1 flex items-center justify-between">
+            <h1 class="text-[24px] font-light tracking-[-0.02em] text-[#2C2B2B]">Acompañamiento</h1>
+            <button onclick="navigateTo('inicio')" class="text-[12px] text-[#7D7878] hover:text-[#2C2B2B] px-2.5 py-1 rounded-full bg-[#ECEAE8]">Volver</button>
+          </div>
+
+          <!-- Notificación estilo banner iOS -->
+          <div class="card-swiss p-4 border border-[#E8E5E2] bg-white/95 shadow-sm">
+            <div class="flex items-center justify-between mb-1">
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-[5px] bg-[#E6C9CB] inline-block"></span>
+                <span class="text-[11px] font-semibold tracking-wider text-[#6E6A6A] uppercase">FAQ SWISS</span>
+              </div>
+              <span class="text-[11px] text-[#9A9595]">ahora</span>
+            </div>
+            <p class="text-[13.5px] font-medium text-[#2C2B2B]">Es hora de tu rutina</p>
+            <p class="text-[12.5px] text-[#7D7878] mt-0.5">Tu experiencia continúa</p>
+          </div>
+
+          <!-- Tarjeta oscura: MOTIVACIÓN -->
+          <div class="rounded-[20px] p-5 bg-[#262626] text-white">
+            <span class="block text-[9.5px] font-semibold tracking-[0.14em] text-[#A8A3A3] uppercase mb-1.5">MOTIVACIÓN</span>
+            <p class="text-[14.5px] font-normal text-white leading-snug">
+              12 días de constancia. Cada sesión suma.
+            </p>
+          </div>
+
+          <!-- Mis recordatorios -->
+          <div class="space-y-2.5">
+            <h2 class="text-[14px] font-medium text-[#2C2B2B] px-0.5">Mis recordatorios</h2>
+
+            <!-- Recordatorio 1 -->
+            <div class="card-swiss p-4 flex items-center justify-between">
+              <div>
+                <h3 class="text-[14px] font-medium text-[#2C2B2B]">Rutina de noche</h3>
+                <p class="text-[12px] text-[#7D7878] mt-0.5">21:30 · L, X, V</p>
+              </div>
+              <div onclick="toggleReminder(this, 'Rutina de noche')" class="toggle-track active" role="switch" aria-checked="true">
+                <div class="toggle-thumb"></div>
+              </div>
+            </div>
+
+            <!-- Recordatorio 2 -->
+            <div class="card-swiss p-4 flex items-center justify-between">
+              <div>
+                <h3 class="text-[14px] font-medium text-[#2C2B2B]">Rutina de mañana</h3>
+                <p class="text-[12px] text-[#7D7878] mt-0.5">08:00 · L a V</p>
+              </div>
+              <div onclick="toggleReminder(this, 'Rutina de mañana')" class="toggle-track" role="switch" aria-checked="false">
+                <div class="toggle-thumb"></div>
+              </div>
+            </div>
+
+            <!-- Recordatorio 3 -->
+            <div class="card-swiss p-4 flex items-center justify-between">
+              <div>
+                <h3 class="text-[14px] font-medium text-[#2C2B2B]">Revisión semanal</h3>
+                <p class="text-[12px] text-[#7D7878] mt-0.5">Domingos · 19:00</p>
+              </div>
+              <div onclick="toggleReminder(this, 'Revisión semanal')" class="toggle-track active" role="switch" aria-checked="true">
+                <div class="toggle-thumb"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mis objetivos -->
+          <div class="card-swiss p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-[14px] font-medium text-[#2C2B2B]">Mis objetivos</h2>
+              <span id="weekly-goal-fraction" class="text-[12px] font-medium text-[#6E6A6A]">2 de 3 esta semana</span>
+            </div>
+            <p id="weekly-goal-label" class="text-[13px] text-[#4E4747]">Completar 3 rutinas por semana</p>
+            <div class="w-full h-2 bg-[#ECEAE8] rounded-full overflow-hidden">
+              <div id="weekly-goal-bar" class="h-full bg-[#C8BDD3] rounded-full transition-all duration-300" style="width: 66.6%;"></div>
+            </div>
+            <button onclick="openGoalsModal()" class="mt-2 w-full py-3 rounded-[14px] bg-[#262626] text-white text-[13.5px] font-medium hover:bg-[#1A1A1A] active:scale-[0.98] transition">
+              Editar mis objetivos
+            </button>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PANTALLA 5: DESCUBRIR                                     -->
+        <!-- ========================================================= -->
+        <section id="screen-descubrir" class="screen-view pt-2 space-y-4">
+          <div class="pt-1">
+            <h1 class="text-[24px] font-light tracking-[-0.02em] text-[#2C2B2B]">Descubre la tecnología FAQ</h1>
+            <p class="text-[13.5px] text-[#7D7878] mt-0.5">Aprende cómo funciona tu dispositivo</p>
+          </div>
+
+          <!-- 3 Tarjetas de Tecnología en columnas -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <!-- LED -->
+            <button onclick="selectTech('LED')" id="tech-card-LED" class="card-swiss p-3.5 text-left flex flex-col justify-between border border-[#E4C7C9] transition active:scale-[0.98]">
+              <div>
+                <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-full bg-[#E6C9CB] text-[#2C2B2B] text-[11px] font-semibold mb-2.5">LED</span>
+                <p class="text-[11.5px] leading-[1.4] text-[#4E4747]">Luz suave de distintas longitudes de onda para tu rutina.</p>
+              </div>
+            </button>
+
+            <!-- EMS -->
+            <button onclick="selectTech('EMS')" id="tech-card-EMS" class="card-swiss p-3.5 text-left flex flex-col justify-between transition active:scale-[0.98]">
+              <div>
+                <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-full bg-[#C8BDD3]/70 text-[#2C2B2B] text-[11px] font-semibold mb-2.5">EMS</span>
+                <p class="text-[11.5px] leading-[1.4] text-[#4E4747]">Microimpulsos que acompañan el masaje facial.</p>
+              </div>
+            </button>
+
+            <!-- RF -->
+            <button onclick="selectTech('RF')" id="tech-card-RF" class="card-swiss p-3.5 text-left flex flex-col justify-between transition active:scale-[0.98]">
+              <div>
+                <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-full bg-[#E6C9CB] text-[#2C2B2B] text-[11px] font-semibold mb-2.5">RF</span>
+                <p class="text-[11.5px] leading-[1.4] text-[#4E4747]">Radiofrecuencia: calor suave y controlado.</p>
+              </div>
+            </button>
+          </div>
+
+          <!-- Detalle interactivo de la tecnología seleccionada -->
+          <div id="tech-detail-box" class="rounded-[16px] px-4 py-3 bg-[#EFECE9] text-[12.5px] text-[#3B3939] leading-relaxed">
+            <strong class="font-medium text-[#2C2B2B]">Luz LED de espectro completo:</strong> Ayuda a revitalizar la apariencia de la piel y aporta luminosidad uniforme sin molestias.
+          </div>
+
+          <!-- Preguntas frecuentes -->
+          <div class="pt-0.5 space-y-2">
+            <h2 class="text-[14px] font-medium text-[#2C2B2B] px-0.5">Preguntas frecuentes</h2>
+
+            <!-- FAQ 1 -->
+            <div class="card-swiss overflow-hidden">
+              <button onclick="toggleFaq(1)" class="w-full p-4 text-left flex items-center justify-between gap-3">
+                <span class="text-[13.5px] font-medium text-[#2C2B2B]">¿Con qué frecuencia debo usarlo?</span>
+                <svg id="faq-icon-1" class="w-4 h-4 text-[#7D7878] shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <div id="faq-body-1" class="hidden px-4 pb-4 text-[12.5px] text-[#6E6A6A] leading-relaxed border-t border-[#F5F3F1] pt-2.5">
+                Se recomienda utilizar tu dispositivo FAQ SWISS 3 veces por semana en sesiones de 6 minutos durante los primeros 60 días, y posteriormente 1 o 2 veces por semana para mantener los resultados.
+              </div>
+            </div>
+
+            <!-- FAQ 2 -->
+            <div class="card-swiss overflow-hidden">
+              <button onclick="toggleFaq(2)" class="w-full p-4 text-left flex items-center justify-between gap-3">
+                <span class="text-[13.5px] font-medium text-[#2C2B2B]">¿Cómo limpio el dispositivo?</span>
+                <svg id="faq-icon-2" class="w-4 h-4 text-[#7D7878] shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <div id="faq-body-2" class="hidden px-4 pb-4 text-[12.5px] text-[#6E6A6A] leading-relaxed border-t border-[#F5F3F1] pt-2.5">
+                Después de cada sesión, limpia la superficie de silicona con agua tibia y un jabón suave o spray limpiador específico para silicona, aclara bien y sécalo con un paño suave sin pelusa.
+              </div>
+            </div>
+
+            <!-- FAQ 3 -->
+            <div class="card-swiss overflow-hidden">
+              <button onclick="toggleFaq(3)" class="w-full p-4 text-left flex items-center justify-between gap-3">
+                <span class="text-[13.5px] font-medium text-[#2C2B2B]">¿Puedo usarlo con mi sérum habitual?</span>
+                <svg id="faq-icon-3" class="w-4 h-4 text-[#7D7878] shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <div id="faq-body-3" class="hidden px-4 pb-4 text-[12.5px] text-[#6E6A6A] leading-relaxed border-t border-[#F5F3F1] pt-2.5">
+                Para aprovechar de forma segura la radiofrecuencia y los microimpulsos EMS, utiliza siempre un sérum conductor de base acuosa sin aceites ni siliconas, como FAQ P1 Manuka Honey Primer.
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- BOTTOM NAVIGATION BAR (4 PESTAÑAS PRINCIPALES)            -->
+      <!-- ========================================================= -->
+      <nav class="bg-white/95 backdrop-blur-md border-t border-[#ECEAE8] px-2 pt-2 pb-[max(10px,env(safe-area-inset-bottom))] grid grid-cols-4 shrink-0 z-30" aria-label="Navegación principal">
+        <button onclick="navigateTo('inicio')" id="nav-inicio" class="nav-btn flex flex-col items-center justify-center py-1 gap-1 text-[#2C2B2B]">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span class="text-[10.5px] font-medium">Inicio</span>
+        </button>
+
+        <button onclick="navigateTo('rutina')" id="nav-rutina" class="nav-btn flex flex-col items-center justify-center py-1 gap-1 text-[#9A9595]">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15 15"></polyline>
+          </svg>
+          <span class="text-[10.5px] font-normal">Mi rutina</span>
+        </button>
+
+        <button onclick="navigateTo('progreso')" id="nav-progreso" class="nav-btn flex flex-col items-center justify-center py-1 gap-1 text-[#9A9595]">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span class="text-[10.5px] font-normal">Mi progreso</span>
+        </button>
+
+        <button onclick="navigateTo('descubrir')" id="nav-descubrir" class="nav-btn flex flex-col items-center justify-center py-1 gap-1 text-[#9A9595]">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+          </svg>
+          <span class="text-[10.5px] font-normal">Descubrir</span>
+        </button>
+      </nav>
+
+      <!-- ========================================================= -->
+      <!-- MODAL 1: TEMPORIZADOR DE SESIÓN EN CURSO (6 MINUTOS)      -->
+      <!-- ========================================================= -->
+      <div id="modal-timer" class="modal-overlay" onclick="closeModalOnBackdrop(event, 'modal-timer')">
+        <div class="modal-sheet text-center space-y-5">
+          <div class="w-10 h-1 bg-[#DCD9D6] rounded-full mx-auto"></div>
+          <div>
+            <span class="text-[10px] font-semibold tracking-[0.14em] text-[#9A9595] uppercase">SESIÓN EN CURSO</span>
+            <h3 class="text-[20px] font-light text-[#2C2B2B] mt-1">Rutina facial de noche</h3>
+          </div>
+
+          <!-- Anillo visual del temporizador -->
+          <div class="relative w-44 h-44 mx-auto flex items-center justify-center">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="#F0EEEC" stroke-width="7"></circle>
+              <circle id="timer-ring" cx="60" cy="60" r="52" fill="none" stroke="#C8BDD3" stroke-width="7" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="timer-display" class="text-[34px] font-light tracking-tight text-[#2C2B2B]">06:00</span>
+              <span id="timer-zone" class="text-[11.5px] text-[#7D7878] mt-0.5">Mejilla derecha · Suave</span>
+            </div>
+          </div>
+
+          <p class="text-[13px] text-[#6E6A6A] px-3">
+            Desliza el dispositivo en movimientos ascendentes con presión ligera.
+          </p>
+
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <button onclick="toggleTimerPause()" id="timer-pause-btn" class="py-3.5 rounded-[14px] bg-[#F2F0EE] text-[#2C2B2B] text-[13.5px] font-medium active:scale-[0.98] transition">
+              Pausar
+            </button>
+            <button onclick="completeSession()" class="py-3.5 rounded-[14px] bg-[#262626] text-white text-[13.5px] font-medium active:scale-[0.98] transition">
+              Completar sesión
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- MODAL 2: INSTRUCCIONES DEL DISPOSITIVO                    -->
+      <!-- ========================================================= -->
+      <div id="modal-instructions" class="modal-overlay" onclick="closeModalOnBackdrop(event, 'modal-instructions')">
+        <div class="modal-sheet space-y-4">
+          <div class="w-10 h-1 bg-[#DCD9D6] rounded-full mx-auto"></div>
+          <h3 class="text-[19px] font-medium text-[#2C2B2B]">Instrucciones FAQ SWISS</h3>
+          <div class="space-y-3 text-[13px] text-[#4E4747] leading-relaxed">
+            <div class="p-3.5 rounded-2xl bg-[#F7F6F5]">
+              <p class="font-medium text-[#2C2B2B] mb-1">1. Preparación</p>
+              <p>Asegúrate de que tu rostro y cuello estén completamente limpios y secos. Aplica una capa uniforme de sérum conductor.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#F7F6F5]">
+              <p class="font-medium text-[#2C2B2B] mb-1">2. Encendido e intensidad</p>
+              <p>Pulsa el botón central durante 2 segundos para encender. Ajusta la intensidad con los botones + y - según tu comodidad.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#F7F6F5]">
+              <p class="font-medium text-[#2C2B2B] mb-1">3. Movimientos recomendados</p>
+              <p>Desliza siempre desde el centro del rostro hacia el exterior y hacia arriba durante 6 minutos.</p>
+            </div>
+          </div>
+          <button onclick="closeModal('modal-instructions')" class="w-full py-3.5 rounded-[14px] bg-[#262626] text-white text-[14px] font-medium">
+            Entendido
+          </button>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- MODAL 3: EDITAR MIS OBJETIVOS                             -->
+      <!-- ========================================================= -->
+      <div id="modal-goals" class="modal-overlay" onclick="closeModalOnBackdrop(event, 'modal-goals')">
+        <div class="modal-sheet space-y-4">
+          <div class="w-10 h-1 bg-[#DCD9D6] rounded-full mx-auto"></div>
+          <h3 class="text-[19px] font-medium text-[#2C2B2B]">Editar mis objetivos</h3>
+          <p class="text-[13px] text-[#7D7878]">Selecciona cuántas rutinas semanales deseas completar a tu ritmo:</p>
+
+          <div class="grid grid-cols-4 gap-2.5 pt-1" id="goal-options">
+            <button onclick="selectGoalOption(2)" class="goal-opt py-3 rounded-2xl border border-[#ECEAE8] text-[14px] font-medium text-[#2C2B2B]">2 / sem</button>
+            <button onclick="selectGoalOption(3)" class="goal-opt py-3 rounded-2xl border-2 border-[#262626] bg-[#F7F6F5] text-[14px] font-semibold text-[#2C2B2B]">3 / sem</button>
+            <button onclick="selectGoalOption(4)" class="goal-opt py-3 rounded-2xl border border-[#ECEAE8] text-[14px] font-medium text-[#2C2B2B]">4 / sem</button>
+            <button onclick="selectGoalOption(5)" class="goal-opt py-3 rounded-2xl border border-[#ECEAE8] text-[14px] font-medium text-[#2C2B2B]">5 / sem</button>
+          </div>
+
+          <button onclick="saveGoalOption()" class="w-full py-3.5 rounded-[14px] bg-[#262626] text-white text-[14px] font-medium mt-2">
+            Guardar objetivo
+          </button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    // =========================================================
+    // ESTADO DE LA APLICACIÓN
+    // =========================================================
+    const mainTabs = ['inicio', 'rutina', 'progreso', 'descubrir'];
+    let currentScreen = 'inicio';
+    let completedSteps = { 1: false, 2: false, 3: false };
+    let completedSessionsCount = 12;
+    let totalPlannedSessions = 15;
+    let weeklyGoal = 3;
+    let tempSelectedGoal = 3;
+
+    // Días completados en diciembre (coincidiendo con el diseño)
+    const completedDaysDec = new Set([1, 2, 3, 4, 6, 7, 8, 9, 10, 13, 14, 15]);
+    let todayDec = 11;
+
+    // Variables del temporizador
+    let timerInterval = null;
+    let timerSeconds = 360; // 6 minutos
+    let timerPaused = false;
+
+    // =========================================================
+    // NAVEGACIÓN ENTRE PANTALLAS Y SWIPE LATERAL
+    // =========================================================
+    function navigateTo(screenId) {
+      currentScreen = screenId;
+
+      // Actualizar visibilidad de pantallas
+      document.querySelectorAll('.screen-view').forEach(el => {
+        el.classList.remove('active');
+      });
+      const target = document.getElementById('screen-' + screenId);
+      if (target) {
+        target.classList.add('active');
+      }
+
+      // Resetear scroll al top
+      const scrollArea = document.getElementById('swipe-container');
+      if (scrollArea) scrollArea.scrollTop = 0;
+
+      // Actualizar estado visual de la Bottom Tab Bar
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-[#2C2B2B]');
+        btn.classList.add('text-[#9A9595]');
+        btn.querySelector('span').classList.remove('font-medium');
+        btn.querySelector('span').classList.add('font-normal');
+      });
+
+      const activeNav = document.getElementById('nav-' + screenId);
+      if (activeNav) {
+        activeNav.classList.remove('text-[#9A9595]');
+        activeNav.classList.add('text-[#2C2B2B]');
+        activeNav.querySelector('span').classList.remove('font-normal');
+        activeNav.querySelector('span').classList.add('font-medium');
+      }
+    }
+
+    // Soporte táctil para Swipe horizontal entre pestañas principales
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const swipeContainer = document.getElementById('swipe-container');
+
+    swipeContainer.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    swipeContainer.addEventListener('touchend', (e) => {
+      const touchEndX = e.changedTouches[0].screenX;
+      const touchEndY = e.changedTouches[0].screenY;
+      const diffX = touchEndX - touchStartX;
+      const diffY = touchEndY - touchStartY;
+
+      // Solo activar swipe si el movimiento horizontal es claramente mayor al vertical
+      if (Math.abs(diffX) > 65 && Math.abs(diffX) > Math.abs(diffY) * 1.4) {
+        const idx = mainTabs.indexOf(currentScreen);
+        if (idx !== -1) {
+          if (diffX < 0 && idx < mainTabs.length - 1) {
+            navigateTo(mainTabs[idx + 1]);
+          } else if (diffX > 0 && idx > 0) {
+            navigateTo(mainTabs[idx - 1]);
+          }
+        }
+      }
+    }, { passive: true });
+
+    // =========================================================
+    // INTERACCIONES PANTALLA 2: MI RUTINA Y TEMPORIZADOR
+    // =========================================================
+    function toggleStep(stepNum) {
+      completedSteps[stepNum] = !completedSteps[stepNum];
+      const checkEl = document.getElementById('step-check-' + stepNum);
+      const cardEl = document.getElementById('step-card-' + stepNum);
+
+      if (completedSteps[stepNum]) {
+        checkEl.classList.remove('border-[#DCD9D6]');
+        checkEl.classList.add('bg-[#C8BDD3]', 'border-[#C8BDD3]');
+        checkEl.innerHTML = '✓';
+        cardEl.classList.add('bg-[#FCFBFA]');
+      } else {
+        checkEl.classList.add('border-[#DCD9D6]');
+        checkEl.classList.remove('bg-[#C8BDD3]', 'border-[#C8BDD3]');
+        checkEl.innerHTML = '';
+        cardEl.classList.remove('bg-[#FCFBFA]');
+      }
+    }
+
+    function openTimerModal() {
+      timerSeconds = 360;
+      timerPaused = false;
+      document.getElementById('timer-pause-btn').textContent = 'Pausar';
+      updateTimerDisplay();
+      document.getElementById('modal-timer').classList.add('open');
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!timerPaused && timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerDisplay();
+          if (timerSeconds === 0) {
+            completeSession();
+          }
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const secs = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${mins}:${secs}`;
+
+      const ring = document.getElementById('timer-ring');
+      const totalCircumference = 326.7;
+      const offset = totalCircumference * (1 - timerSeconds / 360);
+      ring.style.strokeDashoffset = offset;
+
+      const zoneEl = document.getElementById('timer-zone');
+      if (timerSeconds > 240) zoneEl.textContent = 'Mejilla derecha · Suave';
+      else if (timerSeconds > 120) zoneEl.textContent = 'Mejilla izquierda · Suave';
+      else zoneEl.textContent = 'Frente y cuello · Suave';
+    }
+
+    function toggleTimerPause() {
+      timerPaused = !timerPaused;
+      document.getElementById('timer-pause-btn').textContent = timerPaused ? 'Reanudar' : 'Pausar';
+    }
+
+    function completeSession() {
+      clearInterval(timerInterval);
+      closeModal('modal-timer');
+
+      if (!completedDaysDec.has(todayDec)) {
+        completedDaysDec.add(todayDec);
+        completedSessionsCount++;
+        renderCalendar();
+        updateConsistencyUI();
+      }
+      showToast('¡Sesión de hoy completada! Constancia actualizada.');
+    }
+
+    function openInstructionsModal() {
+      document.getElementById('modal-instructions').classList.add('open');
+    }
+
+    // =========================================================
+    // INTERACCIONES PANTALLA 3: CALENDARIO Y PROGRESO
+    // =========================================================
+    function renderCalendar() {
+      const grid = document.getElementById('calendar-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      // Diciembre empieza en lunes en el diseño (1 al 31)
+      for (let day = 1; day <= 31; day++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = day;
+        btn.onclick = () => selectCalendarDay(day);
+
+        let classes = 'w-8 h-8 mx-auto rounded-full flex items-center justify-center transition text-[12.5px] ';
+
+        if (day === todayDec && !completedDaysDec.has(day)) {
+          classes += 'bg-[#E6C9CB] text-[#2C2B2B] font-semibold ring-2 ring-[#D5AEB1]';
+        } else if (completedDaysDec.has(day)) {
+          classes += 'bg-[#C8BDD3] text-[#2C2B2B] font-medium';
+        } else {
+          classes += 'text-[#4E4747] hover:bg-[#F2F0EE]';
+        }
+
+        btn.className = classes;
+        grid.appendChild(btn);
+      }
+    }
+
+    function selectCalendarDay(day) {
+      const detail = document.getElementById('calendar-detail');
+      if (completedDaysDec.has(day)) {
+        detail.innerHTML = `<span>${day} de diciembre</span><span class="text-[#2C2B2B] font-medium">✓ Rutina de noche (6 min)</span>`;
+      } else if (day === todayDec) {
+        detail.innerHTML = `<span>Hoy · ${day} de diciembre</span><span class="text-[#2C2B2B] font-medium">Sesión pendiente (21:30)</span>`;
+      } else if (day < todayDec) {
+        detail.innerHTML = `<span>${day} de diciembre</span><span class="text-[#8E8989]">Día de descanso</span>`;
+      } else {
+        detail.innerHTML = `<span>${day} de diciembre</span><span class="text-[#8E8989]">Sesión programada</span>`;
+      }
+    }
+
+    function updateConsistencyUI() {
+      const pct = Math.min(100, Math.round((completedSessionsCount / totalPlannedSessions) * 100));
+      document.getElementById('consistency-percent').textContent = `${pct} %`;
+      document.getElementById('consistency-text').textContent = `${completedSessionsCount} de ${totalPlannedSessions} rutinas`;
+      document.getElementById('consistency-bar').style.width = `${pct}%`;
+    }
+
+    // =========================================================
+    // INTERACCIONES PANTALLA 4: ACOMPAÑAMIENTO Y OBJETIVOS
+    // =========================================================
+    function toggleReminder(el, label) {
+      el.classList.toggle('active');
+      const isActive = el.classList.contains('active');
+      el.setAttribute('aria-checked', isActive);
+      showToast(`${label}: ${isActive ? 'activado' : 'desactivado'}`);
+    }
+
+    function openGoalsModal() {
+      tempSelectedGoal = weeklyGoal;
+      document.getElementById('modal-goals').classList.add('open');
+    }
+
+    function selectGoalOption(val) {
+      tempSelectedGoal = val;
+      document.querySelectorAll('.goal-opt').forEach((btn, idx) => {
+        const optVal = idx + 2;
+        if (optVal === val) {
+          btn.className = 'goal-opt py-3 rounded-2xl border-2 border-[#262626] bg-[#F7F6F5] text-[14px] font-semibold text-[#2C2B2B]';
+        } else {
+          btn.className = 'goal-opt py-3 rounded-2xl border border-[#ECEAE8] text-[14px] font-medium text-[#2C2B2B]';
+        }
+      });
+    }
+
+    function saveGoalOption() {
+      weeklyGoal = tempSelectedGoal;
+      const doneThisWeek = Math.min(2, weeklyGoal);
+      const pct = Math.round((doneThisWeek / weeklyGoal) * 100);
+
+      document.getElementById('weekly-goal-label').textContent = `Completar ${weeklyGoal} rutinas por semana`;
+      document.getElementById('weekly-goal-fraction').textContent = `${doneThisWeek} de ${weeklyGoal} esta semana`;
+      document.getElementById('weekly-goal-bar').style.width = `${pct}%`;
+
+      closeModal('modal-goals');
+      showToast(`Objetivo actualizado: ${weeklyGoal} rutinas por semana`);
+    }
+
+    // =========================================================
+    // INTERACCIONES PANTALLA 5: DESCUBRIR (TECNOLOGÍA Y FAQS)
+    // =========================================================
+    const techDescriptions = {
+      LED: '<strong class="font-medium text-[#2C2B2B]">Luz LED de espectro completo:</strong> Ayuda a revitalizar la apariencia de la piel y aporta luminosidad uniforme sin molestias.',
+      EMS: '<strong class="font-medium text-[#2C2B2B]">Estimulación muscular EMS:</strong> Microimpulsos suaves que tonifican y acompañan el contorno facial durante el masaje.',
+      RF: '<strong class="font-medium text-[#2C2B2B]">Radiofrecuencia controlada (RF):</strong> Calor agradable y seguro que favorece la firmeza y elasticidad natural de la piel.'
+    };
+
+    function selectTech(techKey) {
+      ['LED', 'EMS', 'RF'].forEach(key => {
+        const card = document.getElementById('tech-card-' + key);
+        if (key === techKey) {
+          card.classList.add('border', 'border-[#E4C7C9]');
+        } else {
+          card.classList.remove('border', 'border-[#E4C7C9]');
+        }
+      });
+      document.getElementById('tech-detail-box').innerHTML = techDescriptions[techKey];
+    }
+
+    function toggleFaq(num) {
+      const body = document.getElementById('faq-body-' + num);
+      const icon = document.getElementById('faq-icon-' + num);
+      const isHidden = body.classList.contains('hidden');
+
+      body.classList.toggle('hidden');
+      icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    // =========================================================
+    // UTILIDADES GENERALES (MODALES Y TOAST)
+    // =========================================================
+    function closeModal(modalId) {
+      if (modalId === 'modal-timer') {
+        clearInterval(timerInterval);
+      }
+      document.getElementById(modalId).classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(event, modalId) {
+      if (event.target.id === modalId) {
+        closeModal(modalId);
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const banner = document.getElementById('toast-banner');
+      const text = document.getElementById('toast-text');
+      text.textContent = message;
+      banner.classList.add('show');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.remove('show');
+      }, 2600);
+    }
+
+    // Inicialización al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCalendar();
+    });
+  </script>
+</body>
+</html>
